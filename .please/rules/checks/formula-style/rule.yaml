@@ -1,0 +1,24 @@
+purpose: Keep the formulae in the style Homebrew expects.
+problem: >-
+  The formulae are generated from a template in the update script, so a change to the
+  template breaks every formula at once, and Homebrew refuses some style violations.
+value: >-
+  A template change is checked before it is pushed instead of in the daily update or by users.
+conditions:
+  - statement: Every Formula/*.rb file is checked with brew style.
+    rationale: brew style is the linter Homebrew applies to formulae.
+  - statement: The call sets HOMEBREW_DEVELOPER for itself only.
+    rationale: Without it brew style switches Homebrew's developer mode on permanently, which changes how brew update behaves on the machine.
+  - statement: A missing brew or an empty Formula directory is an ERROR.
+    rationale: A tooling problem is not a verdict about the formulae.
+success_criteria:
+  - Formulae without offenses are a PASS.
+  - Any offense is a FAIL with brew's report.
+  - A missing tool or crash is an ERROR.
+out_of_scope:
+  - description: brew audit and installing the formulae, which need the tap installed and network access; CI runs them.
+limitations:
+  - The first run on a machine makes Homebrew install the gems of its own style tooling.
+  - Runs at pre-push only; CI runs brew style in its formulae job, where Homebrew is set up.
+placement: >-
+  Local, because only this repository holds Homebrew formulae.

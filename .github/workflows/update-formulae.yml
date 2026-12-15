@@ -1,0 +1,43 @@
+name: Update formulae
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Write the formulae for the latest releases
+        id: update
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          changes=$(python3 .github/scripts/update_formulae.py | paste -sd ',' - | sed 's/,/ and /g')
+          echo "changes=$changes" >> "$GITHUB_OUTPUT"
+      - name: Commit, push and start CI
+        if: steps.update.outputs.changes != ''
+        env:
+          CHANGES: ${{ steps.update.outputs.changes }}
+          GH_TOKEN: ${{ github.token }}
+        # A push with the workflow token starts no workflow, so CI is dispatched explicitly.
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Formula
+          git commit -m "chore(formulae): update $CHANGES"
+          git push
+          gh workflow run ci.yml --ref main

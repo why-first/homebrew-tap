@@ -1,0 +1,18 @@
+kind = "please-behave/rule"
+format = 2
+id = "formula-style"
+version = "1.0"
+name = "Formula style"
+description = "The formulae pass Homebrew's style check"
+run_at = ["pre-push"]
+
+[check]
+command = "python3 -B @rule/run.py"
+timeout_seconds = 120
+
+[check.trigger]
+changed_files = [
+  "Formula/**",
+  ".github/scripts/update_formulae.py",
+  ".please/rules/checks/formula-style/**",
+]
