@@ -1,37 +1,27 @@
-# Homebrew Tap
+# Why First Homebrew Tap
 
-[![build](https://github.com/why-first/homebrew-tap/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/why-first/homebrew-tap/actions/workflows/ci.yml) [![update](https://github.com/why-first/homebrew-tap/actions/workflows/update-formulae.yml/badge.svg?branch=main)](https://github.com/why-first/homebrew-tap/actions/workflows/update-formulae.yml) [![license](https://img.shields.io/badge/license-Apache%202.0-3949ab.svg)](https://opensource.org/licenses/Apache-2.0)
+[![build](https://github.com/why-first/homebrew-tap/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/why-first/homebrew-tap/actions/workflows/ci.yml) [![license](https://img.shields.io/badge/license-Apache%202.0-3949ab.svg)](https://opensource.org/licenses/Apache-2.0)
 
-Install the MCP servers of Why First with [Homebrew](https://brew.sh) on macOS and Linux, on ARM and Intel.
+Homebrew formulae for the MCP servers of Why First, on macOS and Linux.
 
-| Formula | Server |
-| --- | --- |
-| `why-mcp` | [Why MCP](https://github.com/why-first/why-mcp) serves the Why of your repositories to coding agents. |
-| `agent-feedback-mcp` | [Agent Feedback MCP](https://github.com/why-first/agent-feedback-mcp) lets coding agents report friction after each iteration. |
-
-## Install
+Trust the tap once, so that `brew upgrade` keeps the servers current:
 
 ```bash
-brew install why-first/tap/why-mcp why-first/tap/agent-feedback-mcp
+brew trust why-first/tap
 ```
 
-The executables land in `$(brew --prefix)/bin`. Homebrew does not quarantine formulae, so macOS runs them without the `xattr` step that a browser download needs. `brew upgrade` brings new releases. The example configuration of each server is in `$(brew --prefix)/share/<formula>/`.
+## Why MCP
 
-Register the servers in your agent and configure them as their READMEs describe. Your configuration and data stay in your home directory and are kept when you upgrade or uninstall.
-
-## How the formulae stay current
-
-The formulae install the release archives the servers publish on GitHub, verified with the checksums from each release's `SHA256SUMS`. A workflow checks for new releases once a day and updates the formulae, so a new release reaches Homebrew within a day.
-
-## Development
+Serves the Why of your repositories to coding agents. See [why-mcp](https://github.com/why-first/why-mcp) for configuration and registration.
 
 ```bash
-mise install && mise run setup
-mise exec -- please sync --yes
+brew install why-first/tap/why-mcp
 ```
 
-`.github/scripts/update_formulae.py` generates the formulae; see [AGENTS.md](AGENTS.md).
+## Agent Feedback MCP
 
-## License
+Lets coding agents report friction after each iteration. See [agent-feedback-mcp](https://github.com/why-first/agent-feedback-mcp) for configuration and registration.
 
-[Apache License 2.0](LICENSE)
+```bash
+brew install why-first/tap/agent-feedback-mcp
+```
