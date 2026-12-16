@@ -136,7 +136,7 @@ end
 def github_get(url: str) -> bytes:
     request = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json"})
     token = os.environ.get("GITHUB_TOKEN")
-    if token:
+    if token and url.startswith("https://api.github.com/"):
         request.add_header("Authorization", f"Bearer {token}")
     with cast("HTTPResponse", urllib.request.urlopen(request, timeout=30)) as response:
         return response.read()
