@@ -16,21 +16,37 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GATEWAY_URL: ${{ secrets.GATEWAY_URL }}
 
+  style:
+    name: Formula style
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: Homebrew/actions/setup-homebrew@9938643fc0d849caeb9950072e7d54294e160eb2 # 2026.12.14.1
+        id: setup-homebrew
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.setup-homebrew.outputs.gems-path }}
+          key: rubygems-${{ steps.setup-homebrew.outputs.gems-hash }}
+          restore-keys: rubygems-
+      - run: brew style why-first/tap
+
   formulae:
     name: Formulae
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-26, ubuntu-26.04]
+        # The four platforms the servers publish archives for.
+        runner: [macos-26, macos-15-intel, ubuntu-26.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: Homebrew/actions/setup-homebrew@9938643fc0d849caeb9950072e7d54294e160eb2 # main
-      - name: Check the style
-        run: brew style why-first/tap
+      - uses: Homebrew/actions/setup-homebrew@9938643fc0d849caeb9950072e7d54294e160eb2 # 2026.12.14.1
       - name: Install the formulae
         run: brew install --formula why-first/tap/why-mcp why-first/tap/agent-feedback-mcp
       - name: Test the formulae

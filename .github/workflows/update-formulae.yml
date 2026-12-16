@@ -12,10 +12,14 @@ concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   update:
     runs-on: ubuntu-26.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: write
       actions: write
@@ -23,21 +27,36 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Write the formulae for the latest releases
         id: update
+        # A server whose release cannot be read fails this step after the others are written;
+        # the last step fails the run so that it shows.
+        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          changes=$(python3 .github/scripts/update_formulae.py | paste -sd ',' - | sed 's/,/ and /g')
-          echo "changes=$changes" >> "$GITHUB_OUTPUT"
+          status=0
+          subject=$(python3 .github/scripts/update_formulae.py) || status=$?
+          echo "subject=$subject" >> "$GITHUB_OUTPUT"
+          exit "$status"
+      - uses: Homebrew/actions/setup-homebrew@9938643fc0d849caeb9950072e7d54294e160eb2 # 2026.12.14.1
+        if: steps.update.outputs.subject != ''
+      - name: Install and test the formulae before publishing them
+        if: steps.update.outputs.subject != ''
+        run: |
+          brew install --formula why-first/tap/why-mcp why-first/tap/agent-feedback-mcp
+          brew test why-first/tap/why-mcp why-first/tap/agent-feedback-mcp
       - name: Commit, push and start CI
-        if: steps.update.outputs.changes != ''
+        if: steps.update.outputs.subject != ''
         env:
-          CHANGES: ${{ steps.update.outputs.changes }}
+          SUBJECT: ${{ steps.update.outputs.subject }}
           GH_TOKEN: ${{ github.token }}
         # A push with the workflow token starts no workflow, so CI is dispatched explicitly.
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add Formula
-          git commit -m "chore(formulae): update $CHANGES"
+          git commit -m "$SUBJECT"
           git push
           gh workflow run ci.yml --ref main
+      - name: Fail when a release could not be read
+        if: steps.update.outcome == 'failure'
+        run: exit 1

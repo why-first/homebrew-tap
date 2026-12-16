@@ -1,11 +1,13 @@
 """Write each formula for the latest published release of its server.
 
 The checksums come from the SHA256SUMS asset of the release, so no archive is downloaded.
-Prints "<formula> to <version>" for every formula whose file changed.
+Prints the commit subject for the formulae that changed, or nothing. A server whose release
+cannot be read keeps its formula, the others are still written, and the exit code is 1.
 """
 
 import json
 import os
+import re
 import sys
 import urllib.request
 from collections.abc import Callable
@@ -30,18 +32,30 @@ TARGETS = {
 @dataclass(frozen=True)
 class Server:
     name: str
-    class_name: str
     description: str
     example_config: str
+    config: str
+    home_variable: str
+
+    @property
+    def class_name(self) -> str:
+        return "".join(part.capitalize() for part in self.name.split("-"))
 
 
 SERVERS = (
-    Server("why-mcp", "WhyMcp", "Serves the Why of repositories to coding agents as a searchable graph", "why.example.yaml"),
+    Server(
+        "why-mcp",
+        "MCP server exposing repository requirements and decisions to coding agents",
+        "why.example.yaml",
+        "~/.why-mcp/why.yaml",
+        "WHY_MCP_HOME",
+    ),
     Server(
         "agent-feedback-mcp",
-        "AgentFeedbackMcp",
-        "Lets coding agents report friction after each iteration",
+        "MCP server collecting friction reports from coding agents",
         "feedback.example.yaml",
+        "~/.agent-feedback-mcp/feedback.yaml",
+        "AGENT_FEEDBACK_MCP_HOME",
     ),
 )
 
@@ -84,6 +98,11 @@ class {server.class_name} < Formula
   homepage "https://github.com/{OWNER}/{server.name}"
   license "Apache-2.0"
 
+  livecheck do
+    url :stable
+    strategy :github_latest
+  end
+
 {platforms}
 
   def install
@@ -91,8 +110,24 @@ class {server.class_name} < Formula
     pkgshare.install "{server.example_config}"
   end
 
+  def caveats
+    <<~EOS
+      Example configuration for {server.config}:
+        #{{pkgshare}}/{server.example_config}
+      Register #{{HOMEBREW_PREFIX}}/bin/{server.name} with your agent, see
+        https://github.com/{OWNER}/{server.name}#install
+    EOS
+  end
+
   test do
-    assert_equal "{server.name} #{{version}}", shell_output("#{{bin}}/{server.name} --version").strip
+    ENV["{server.home_variable}"] = testpath
+    request = {{
+      jsonrpc: "2.0",
+      id:      1,
+      method:  "initialize",
+      params:  {{ protocolVersion: "2025-06-18", capabilities: {{}}, clientInfo: {{ name: "brew", version: "1" }} }},
+    }}.to_json
+    assert_match '"protocolVersion"', pipe_output(bin/"{server.name}", "#{{request}}\\n")
   end
 end
 """
@@ -115,23 +150,45 @@ def latest_tag(server: Server, fetch: Callable[[str], bytes]) -> str:
     return tag
 
 
-def update(directory: Path, fetch: Callable[[str], bytes]) -> list[str]:
-    changed: list[str] = []
+def written_tag(formula: str) -> str | None:
+    found = re.search(r"/releases/download/([^/]+)/", formula)
+    return found.group(1) if found else None
+
+
+def update(directory: Path, fetch: Callable[[str], bytes]) -> tuple[list[str], list[str]]:
+    """Return what changed and the errors of the servers that could not be updated."""
+    changes: list[str] = []
+    errors: list[str] = []
     for server in SERVERS:
-        tag = latest_tag(server, fetch)
-        sums = fetch(f"https://github.com/{OWNER}/{server.name}/releases/download/{tag}/SHA256SUMS").decode()
-        formula = render(server, tag, parse_checksums(sums))
         path = directory / f"{server.name}.rb"
-        if not path.exists() or path.read_text(encoding="utf-8") != formula:
-            _ = path.write_text(formula, encoding="utf-8")
-            changed.append(f"{server.name} to {tag.removeprefix('v')}")
-    return changed
+        old = path.read_text(encoding="utf-8") if path.exists() else None
+        try:
+            tag = latest_tag(server, fetch)
+            sums = fetch(f"https://github.com/{OWNER}/{server.name}/releases/download/{tag}/SHA256SUMS").decode()
+            formula = render(server, tag, parse_checksums(sums))
+        except (OSError, ValueError, TypeError) as error:
+            errors.append(f"{server.name}: {error}")
+            continue
+        if formula == old:
+            continue
+        _ = path.write_text(formula, encoding="utf-8")
+        old_tag = written_tag(old) if old else None
+        changes.append(f"regenerate {server.name}" if old_tag == tag else f"update {server.name} to {tag.removeprefix('v')}")
+    known = {f"{server.name}.rb" for server in SERVERS}
+    for path in sorted(directory.glob("*.rb")):
+        if path.name not in known:
+            path.unlink()
+            changes.append(f"remove {path.stem}")
+    return changes, errors
 
 
 def main() -> int:
-    for name in update(FORMULA_DIRECTORY, github_get):
-        print(name)
-    return 0
+    changes, errors = update(FORMULA_DIRECTORY, github_get)
+    if changes:
+        print(f"chore(formulae): {', '.join(changes)}")
+    for error in errors:
+        print(f"ERROR: {error}", file=sys.stderr)
+    return 1 if errors else 0
 
 
 if __name__ == "__main__":

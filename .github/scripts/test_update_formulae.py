@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -33,7 +34,7 @@ class FakeGitHub:
                 return json.dumps({"tag_name": tag}).encode()
             if url == f"https://github.com/why-first/{name}/releases/download/{tag}/SHA256SUMS":
                 return sums(name, tag).encode()
-        raise AssertionError(f"unexpected request: {url}")
+        raise OSError(f"HTTP 404: {url}")
 
 
 class ParseChecksumsTest(unittest.TestCase):
@@ -66,11 +67,52 @@ class UpdateTest(unittest.TestCase):
         tags = {server.name: "v1.0.0" for server in subject.SERVERS}
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)
-            self.assertEqual(subject.update(folder, FakeGitHub(tags)), [f"{server.name} to 1.0.0" for server in subject.SERVERS])
-            self.assertEqual(subject.update(folder, FakeGitHub(tags)), [])
+            self.assertEqual(subject.update(folder, FakeGitHub(tags)), ([f"update {s.name} to 1.0.0" for s in subject.SERVERS], []))
+            self.assertEqual(subject.update(folder, FakeGitHub(tags)), ([], []))
             tags["why-mcp"] = "v1.1.0"
-            self.assertEqual(subject.update(folder, FakeGitHub(tags)), ["why-mcp to 1.1.0"])
+            self.assertEqual(subject.update(folder, FakeGitHub(tags)), (["update why-mcp to 1.1.0"], []))
             self.assertIn("/v1.1.0/why-mcp-v1.1.0-", (folder / "why-mcp.rb").read_text(encoding="utf-8"))
+
+    def test_calls_a_template_change_at_the_same_version_a_regeneration(self) -> None:
+        tags = {server.name: "v1.0.0" for server in subject.SERVERS}
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            _ = subject.update(folder, FakeGitHub(tags))
+            formula = folder / "why-mcp.rb"
+            _ = formula.write_text(formula.read_text(encoding="utf-8").replace("  livecheck", "  # old\n  livecheck"), encoding="utf-8")
+            self.assertEqual(subject.update(folder, FakeGitHub(tags)), (["regenerate why-mcp"], []))
+
+    def test_updates_the_other_servers_when_one_release_is_broken(self) -> None:
+        tags = {server.name: "v1.0.0" for server in subject.SERVERS if server.name != "why-mcp"}
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            changes, errors = subject.update(folder, FakeGitHub(tags))
+            self.assertEqual(changes, ["update agent-feedback-mcp to 1.0.0"])
+            self.assertEqual(len(errors), 1)
+            self.assertTrue(errors[0].startswith("why-mcp: "))
+            self.assertFalse((folder / "why-mcp.rb").exists())
+
+    def test_removes_the_formula_of_a_server_that_left_the_tap(self) -> None:
+        tags = {server.name: "v1.0.0" for server in subject.SERVERS}
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            _ = (folder / "gone-mcp.rb").write_text("class GoneMcp < Formula\nend\n", encoding="utf-8")
+            changes, _errors = subject.update(folder, FakeGitHub(tags))
+            self.assertIn("remove gone-mcp", changes)
+            self.assertFalse((folder / "gone-mcp.rb").exists())
+
+
+class CommittedFormulaeTest(unittest.TestCase):
+    def test_match_the_template_for_their_release(self) -> None:
+        directory = Path(__file__).resolve().parents[2] / "Formula"
+        self.assertEqual(sorted(path.name for path in directory.glob("*.rb")), sorted(f"{s.name}.rb" for s in subject.SERVERS))
+        for server in subject.SERVERS:
+            committed = (directory / f"{server.name}.rb").read_text(encoding="utf-8")
+            tag = subject.written_tag(committed)
+            if tag is None:
+                self.fail(f"{server.name}: no release URL")
+            checksums = dict(re.findall(r'url ".*/([^/"]+)"\n\s+sha256 "([0-9a-f]+)"', committed))
+            self.assertEqual(committed, subject.render(server, tag, checksums), f"regenerate {server.name}")
 
 
 if __name__ == "__main__":
