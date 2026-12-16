@@ -20,6 +20,8 @@ brew install why-first/tap/agent-feedback-mcp
 
 The first install asks you to trust the formula, because it comes from a tap outside Homebrew. `brew upgrade` then brings new releases, usually within a day. To configure a server and register it with your agent, continue with its install guide: [Why MCP](https://github.com/why-first/why-mcp#install), [Agent Feedback MCP](https://github.com/why-first/agent-feedback-mcp#install).
 
+Each formula also installs the server's review skill. It sits in `$(brew --prefix)/share/<server>/skills`, to copy or link into your agent's skills folder.
+
 In a `Brewfile`:
 
 ```ruby

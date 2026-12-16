@@ -11,35 +11,37 @@ class WhyMcp < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/why-first/why-mcp/releases/download/v0.5.0/why-mcp-v0.5.0-aarch64-apple-darwin.tar.gz"
-      sha256 "567aa111605b6e0c9e283b7f9055768b0543d879fc954a903b3bf270b4ef23c3"
+      url "https://github.com/why-first/why-mcp/releases/download/v0.6.0/why-mcp-v0.6.0-aarch64-apple-darwin.tar.gz"
+      sha256 "249ff39c2f84552113da6cac5d68d7e5143a0dadfefc8472cb9e415195356f37"
     end
     on_intel do
-      url "https://github.com/why-first/why-mcp/releases/download/v0.5.0/why-mcp-v0.5.0-x86_64-apple-darwin.tar.gz"
-      sha256 "966484da589fa056f54aa55e4d363f281797461d49d8dd1368134ab275a57e0c"
+      url "https://github.com/why-first/why-mcp/releases/download/v0.6.0/why-mcp-v0.6.0-x86_64-apple-darwin.tar.gz"
+      sha256 "36e49c08e6a8bb52b2723f22a1334e997f99f7dc8701b71b0c7073959d3311bf"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/why-first/why-mcp/releases/download/v0.5.0/why-mcp-v0.5.0-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "ef2346bc19fdbbedb591ce84b5d17a8bf16dbe2b1ae878ad64a0ff97fa6b367f"
+      url "https://github.com/why-first/why-mcp/releases/download/v0.6.0/why-mcp-v0.6.0-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "89b799bddeb869e019fc9410a4a8ea28fb8a53250d7123bd60fff0872549eb01"
     end
     on_intel do
-      url "https://github.com/why-first/why-mcp/releases/download/v0.5.0/why-mcp-v0.5.0-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "d5ce31c63b65649bd4059cd84f6ef121458b9e4aa8981ef96a3c852b1fca1cf3"
+      url "https://github.com/why-first/why-mcp/releases/download/v0.6.0/why-mcp-v0.6.0-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "e44290c66d93c1214ce0d4de63d95de6269d6ef80980bd6e5418c71bdd0c9820"
     end
   end
 
   def install
     bin.install "why-mcp"
-    pkgshare.install "why.example.yaml"
+    pkgshare.install "why.example.yaml", "skills"
   end
 
   def caveats
     <<~EOS
       Example configuration for ~/.why-mcp/why.yaml:
         #{pkgshare}/why.example.yaml
+      Review skill, to copy or link into your agent's skills folder:
+        #{pkgshare}/skills
       Register #{HOMEBREW_PREFIX}/bin/why-mcp with your agent, see
         https://github.com/why-first/why-mcp#install
     EOS

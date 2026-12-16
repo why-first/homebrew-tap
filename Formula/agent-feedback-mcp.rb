@@ -11,35 +11,37 @@ class AgentFeedbackMcp < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/why-first/agent-feedback-mcp/releases/download/v0.6.1/agent-feedback-mcp-v0.6.1-aarch64-apple-darwin.tar.gz"
-      sha256 "1985351ae9500b672f09cf034b40fd02259938270b7ec1bf27dbb52cfe61624e"
+      url "https://github.com/why-first/agent-feedback-mcp/releases/download/v0.7.0/agent-feedback-mcp-v0.7.0-aarch64-apple-darwin.tar.gz"
+      sha256 "2dae4d389aec9d5d906b3d108a5879779af8cdad4135bdda7874e8fe4ee08b2a"
     end
     on_intel do
-      url "https://github.com/why-first/agent-feedback-mcp/releases/download/v0.6.1/agent-feedback-mcp-v0.6.1-x86_64-apple-darwin.tar.gz"
-      sha256 "6d268199dc91eb58bb198e86bd6c5fb56dc52ed2d6a8d3c3d537c313dd890b22"
+      url "https://github.com/why-first/agent-feedback-mcp/releases/download/v0.7.0/agent-feedback-mcp-v0.7.0-x86_64-apple-darwin.tar.gz"
+      sha256 "2994fb925d443896f6ea02f987704479bd06e2f9fc6c24b5fb0f48e360c59b39"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/why-first/agent-feedback-mcp/releases/download/v0.6.1/agent-feedback-mcp-v0.6.1-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "e69c49f04100fc7837f4634f9d2e83a1ec665e0a2c888710b7ad613c12fb0e4d"
+      url "https://github.com/why-first/agent-feedback-mcp/releases/download/v0.7.0/agent-feedback-mcp-v0.7.0-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "915a5cb4839907604ebc76087505a09db32daad8289030dbb078cb224b53852d"
     end
     on_intel do
-      url "https://github.com/why-first/agent-feedback-mcp/releases/download/v0.6.1/agent-feedback-mcp-v0.6.1-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "99c71fb4b2ca246b80c5dfa7c98b752c6747860afa8af663697843a93786cc38"
+      url "https://github.com/why-first/agent-feedback-mcp/releases/download/v0.7.0/agent-feedback-mcp-v0.7.0-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "d1e5c154e815a15aad7511a386f325fd2684eb18bb1957aa164e7caf82426ad1"
     end
   end
 
   def install
     bin.install "agent-feedback-mcp"
-    pkgshare.install "feedback.example.yaml"
+    pkgshare.install "feedback.example.yaml", "skills"
   end
 
   def caveats
     <<~EOS
       Example configuration for ~/.agent-feedback-mcp/feedback.yaml:
         #{pkgshare}/feedback.example.yaml
+      Review skill, to copy or link into your agent's skills folder:
+        #{pkgshare}/skills
       Register #{HOMEBREW_PREFIX}/bin/agent-feedback-mcp with your agent, see
         https://github.com/why-first/agent-feedback-mcp#install
     EOS

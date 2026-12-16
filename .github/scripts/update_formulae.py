@@ -24,8 +24,8 @@ CHECKSUM_FIELDS = 2  # A SHA256SUMS line is "<hex>  <file>".
 TARGETS = {
     ("macos", "arm"): "aarch64-apple-darwin",
     ("macos", "intel"): "x86_64-apple-darwin",
-    ("linux", "arm"): "aarch64-unknown-linux-gnu",
-    ("linux", "intel"): "x86_64-unknown-linux-gnu",
+    ("linux", "arm"): "aarch64-unknown-linux-musl",
+    ("linux", "intel"): "x86_64-unknown-linux-musl",
 }
 
 
@@ -107,13 +107,15 @@ class {server.class_name} < Formula
 
   def install
     bin.install "{server.name}"
-    pkgshare.install "{server.example_config}"
+    pkgshare.install "{server.example_config}", "skills"
   end
 
   def caveats
     <<~EOS
       Example configuration for {server.config}:
         #{{pkgshare}}/{server.example_config}
+      Review skill, to copy or link into your agent's skills folder:
+        #{{pkgshare}}/skills
       Register #{{HOMEBREW_PREFIX}}/bin/{server.name} with your agent, see
         https://github.com/{OWNER}/{server.name}#install
     EOS
