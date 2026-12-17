@@ -1,7 +1,7 @@
 kind = "please-behave/rule"
 format = 2
 id = "formula-style"
-version = "1.0"
+version = "1.1"
 name = "Formula style"
 description = "The formulae pass Homebrew's style check"
 run_at = ["pre-push"]

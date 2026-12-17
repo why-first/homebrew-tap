@@ -1,0 +1,11 @@
+kind = "please-behave/rule"
+format = 2
+id = "formula-install"
+version = "1.0"
+name = "Formula install"
+description = "Every formula installs, passes its test and Homebrew's audit on the platform at hand"
+run_at = ["release"]
+
+[check]
+command = "python3 -B @rule/run.py"
+timeout_seconds = 900

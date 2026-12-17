@@ -9,4 +9,4 @@
 ## Validation
 
 - Test the script with `python3 -B .github/scripts/test_update_formulae.py`.
-- CI installs, tests and audits every formula on macOS and Linux; locally the `formula-style` Rule runs `brew style` at pre-push.
+- The `formula-install` Rule installs, tests and audits every formula at the `release` execution point, which CI runs on each of the four platforms after a commit that changes a formula. Locally the `formula-style` Rule runs `brew style` at pre-push.

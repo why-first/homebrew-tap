@@ -1,0 +1,28 @@
+purpose: Prove that every formula installs and starts its server on each platform the tap serves.
+problem: >-
+  A commit to main is what users install with the next brew upgrade, so a formula that cannot download,
+  unpack or start its archive on one platform breaks that platform for every user, and the owner only
+  uses one of the four platforms.
+value: >-
+  A broken formula shows on the platform where it breaks, after each change of a formula and each new
+  server release, instead of in a user's report.
+conditions:
+  - statement: Every formula of the tap is installed from the tap, then tested with brew test and audited with brew audit --strict --online.
+    rationale: brew test starts the installed server and sends it an MCP initialize request, so the archive of this platform is downloaded, unpacked and run as a user's brew install does.
+  - statement: The Rule runs at the release execution point, which CI reaches in one job per platform after a change of the formulae.
+    rationale: Every commit to main is a release of the tap; the platform matrix lives in the workflow, and a gate there skips commits that change no formula.
+  - statement: A missing brew, a tap that is not installed or an empty Formula directory is an ERROR.
+    rationale: A tooling problem is not a verdict about the formulae.
+success_criteria:
+  - Formulae that install, pass their test and the audit are a PASS.
+  - A failing install, test or audit is a FAIL naming the step and the formula.
+  - A missing tool or crash is an ERROR.
+out_of_scope:
+  - description: The style of the formulae.
+    owner: formula-style
+  - description: Platforms other than the one the Rule runs on.
+limitations:
+  - The Rule installs the formulae into the Homebrew of the machine; it is meant for CI runners, never for a developer's machine.
+  - A change outside the tap, such as a new Homebrew version, shows only with the next change of a formula.
+placement: >-
+  Local, because only this repository holds Homebrew formulae.
