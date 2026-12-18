@@ -11,23 +11,23 @@ class AgentFeedbackMcp < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/why-first/agent-feedback-mcp/releases/download/v0.7.0/agent-feedback-mcp-v0.7.0-aarch64-apple-darwin.tar.gz"
-      sha256 "2dae4d389aec9d5d906b3d108a5879779af8cdad4135bdda7874e8fe4ee08b2a"
+      url "https://github.com/why-first/agent-feedback-mcp/releases/download/v0.9.0/agent-feedback-mcp-v0.9.0-aarch64-apple-darwin.tar.gz"
+      sha256 "dc39fcafa9a462de89c74cec19e3f2b2741e7307bcc90c0791f8051010e2b0e1"
     end
     on_intel do
-      url "https://github.com/why-first/agent-feedback-mcp/releases/download/v0.7.0/agent-feedback-mcp-v0.7.0-x86_64-apple-darwin.tar.gz"
-      sha256 "2994fb925d443896f6ea02f987704479bd06e2f9fc6c24b5fb0f48e360c59b39"
+      url "https://github.com/why-first/agent-feedback-mcp/releases/download/v0.9.0/agent-feedback-mcp-v0.9.0-x86_64-apple-darwin.tar.gz"
+      sha256 "42fa296bf56774ca66afb25298862ca3dcff8ce1d68515d73bc12fae1f6bdfa8"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/why-first/agent-feedback-mcp/releases/download/v0.7.0/agent-feedback-mcp-v0.7.0-aarch64-unknown-linux-musl.tar.gz"
-      sha256 "915a5cb4839907604ebc76087505a09db32daad8289030dbb078cb224b53852d"
+      url "https://github.com/why-first/agent-feedback-mcp/releases/download/v0.9.0/agent-feedback-mcp-v0.9.0-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "79a23d4d577b248ea5ca3934738a0fee3ca960cd1b9583c47a790a10131b3d2c"
     end
     on_intel do
-      url "https://github.com/why-first/agent-feedback-mcp/releases/download/v0.7.0/agent-feedback-mcp-v0.7.0-x86_64-unknown-linux-musl.tar.gz"
-      sha256 "d1e5c154e815a15aad7511a386f325fd2684eb18bb1957aa164e7caf82426ad1"
+      url "https://github.com/why-first/agent-feedback-mcp/releases/download/v0.9.0/agent-feedback-mcp-v0.9.0-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "094a79b72993496e0d89f03ef474f603c15dc852d47f8ef3cf4db67438557ffb"
     end
   end
 
