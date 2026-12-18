@@ -18,13 +18,15 @@ defaults:
 
 jobs:
   update:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     permissions:
       contents: write
       actions: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # This action checks out the tap into the workspace and replaces any files already there.
+      - uses: Homebrew/actions/setup-homebrew@9938643fc0d849caeb9950072e7d54294e160eb2 # 2026.12.14.1
       - name: Write the formulae for the latest releases
         id: update
         # A server whose release cannot be read fails this step after the others are written;
@@ -37,10 +39,10 @@ jobs:
           subject=$(python3 .github/scripts/update_formulae.py) || status=$?
           echo "subject=$subject" >> "$GITHUB_OUTPUT"
           exit "$status"
-      - uses: Homebrew/actions/setup-homebrew@9938643fc0d849caeb9950072e7d54294e160eb2 # 2026.12.14.1
-        if: steps.update.outputs.subject != ''
       - name: Install and test the formulae before publishing them
         if: steps.update.outputs.subject != ''
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
         run: |
           brew install --formula why-first/tap/why-mcp why-first/tap/agent-feedback-mcp
           brew test why-first/tap/why-mcp why-first/tap/agent-feedback-mcp
@@ -51,11 +53,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         # A push with the workflow token starts no workflow, so CI is dispatched explicitly.
         run: |
+          gh auth setup-git
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add Formula
           git commit -m "$SUBJECT"
-          git push
+          git push origin HEAD:main
           gh workflow run ci.yml --ref main
       - name: Fail when a release could not be read
         if: steps.update.outcome == 'failure'
