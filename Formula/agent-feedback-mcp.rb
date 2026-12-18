@@ -11,23 +11,23 @@ class AgentFeedbackMcp < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/why-first/agent-feedback-mcp/releases/download/v0.11.0/agent-feedback-mcp-v0.11.0-aarch64-apple-darwin.tar.gz"
-      sha256 "4375f0fd87385daca1237d8155151088a54a1c37ded3b483205ed089188d47bd"
+      url "https://github.com/why-first/agent-feedback-mcp/releases/download/v0.11.1/agent-feedback-mcp-v0.11.1-aarch64-apple-darwin.tar.gz"
+      sha256 "0c619b6028c4cda43d8f62526ca8d521d0f0c7f004138934f21fbf2fb7c4254e"
     end
     on_intel do
-      url "https://github.com/why-first/agent-feedback-mcp/releases/download/v0.11.0/agent-feedback-mcp-v0.11.0-x86_64-apple-darwin.tar.gz"
-      sha256 "17858463bb90be0571de60d66f3a4ddd081c595fbaaff8690b9a124c19527ae4"
+      url "https://github.com/why-first/agent-feedback-mcp/releases/download/v0.11.1/agent-feedback-mcp-v0.11.1-x86_64-apple-darwin.tar.gz"
+      sha256 "fe765ae3fd7dfc05f85ec133891bdbe8b57b7b64ada5640045c9b7c3f3cde9ca"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/why-first/agent-feedback-mcp/releases/download/v0.11.0/agent-feedback-mcp-v0.11.0-aarch64-unknown-linux-musl.tar.gz"
-      sha256 "466828a2fc9cc3f037d5e37162a9247c7563a7b355b049a8f7adc3475cdf84d7"
+      url "https://github.com/why-first/agent-feedback-mcp/releases/download/v0.11.1/agent-feedback-mcp-v0.11.1-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "ca9125d7de1412fa60b07ff6fb12fca5508e0b920273bb1e6870046424df5bed"
     end
     on_intel do
-      url "https://github.com/why-first/agent-feedback-mcp/releases/download/v0.11.0/agent-feedback-mcp-v0.11.0-x86_64-unknown-linux-musl.tar.gz"
-      sha256 "123415ee7cb45ce86324453aa091f57c548129c33a68d29e80c1ec093619ed96"
+      url "https://github.com/why-first/agent-feedback-mcp/releases/download/v0.11.1/agent-feedback-mcp-v0.11.1-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "abf46198e7ed1ee4a3c8a3e6afd256e197038523bacc0317b63efec2319ade16"
     end
   end
 
