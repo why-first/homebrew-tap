@@ -11,23 +11,23 @@ class WhyMcp < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/why-first/why-mcp/releases/download/v0.6.0/why-mcp-v0.6.0-aarch64-apple-darwin.tar.gz"
-      sha256 "249ff39c2f84552113da6cac5d68d7e5143a0dadfefc8472cb9e415195356f37"
+      url "https://github.com/why-first/why-mcp/releases/download/v0.7.0/why-mcp-v0.7.0-aarch64-apple-darwin.tar.gz"
+      sha256 "3b99ed46f45f2cea6d311efa200d212566aee47d524e31ef1376bccfe86f19f8"
     end
     on_intel do
-      url "https://github.com/why-first/why-mcp/releases/download/v0.6.0/why-mcp-v0.6.0-x86_64-apple-darwin.tar.gz"
-      sha256 "36e49c08e6a8bb52b2723f22a1334e997f99f7dc8701b71b0c7073959d3311bf"
+      url "https://github.com/why-first/why-mcp/releases/download/v0.7.0/why-mcp-v0.7.0-x86_64-apple-darwin.tar.gz"
+      sha256 "1ee51bc3e4c4a4da41684b4dd38e6f4fdcc215a5acd78e2ad292afb4e918e4ba"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/why-first/why-mcp/releases/download/v0.6.0/why-mcp-v0.6.0-aarch64-unknown-linux-musl.tar.gz"
-      sha256 "89b799bddeb869e019fc9410a4a8ea28fb8a53250d7123bd60fff0872549eb01"
+      url "https://github.com/why-first/why-mcp/releases/download/v0.7.0/why-mcp-v0.7.0-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "9c6bdba35080b5a44f5eb74a15b4cb43b38e0a709814768e7b1766c1c4cc7cf6"
     end
     on_intel do
-      url "https://github.com/why-first/why-mcp/releases/download/v0.6.0/why-mcp-v0.6.0-x86_64-unknown-linux-musl.tar.gz"
-      sha256 "e44290c66d93c1214ce0d4de63d95de6269d6ef80980bd6e5418c71bdd0c9820"
+      url "https://github.com/why-first/why-mcp/releases/download/v0.7.0/why-mcp-v0.7.0-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "ceb3f5549053ff4c0eaed1e772e1ab10748ee83ddcb4f7fe8e5b760b3f9edb9f"
     end
   end
 
