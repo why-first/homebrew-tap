@@ -11,7 +11,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: christianpflugradt/repository-catalog/.github/workflows/ci-check.yml@c7998a3ecede205638fb9c160eeb904890fb5615 # updates/workflows/ci
+    uses: christianpflugradt/repository-catalog/.github/workflows/ci-check.yml@fc1c49d6e270c95444161f3a9ecd1b9b73333100 # updates/workflows/ci
     secrets:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GATEWAY_URL: ${{ secrets.GATEWAY_URL }}
@@ -90,7 +90,7 @@ jobs:
           versions=$(sed -n 's|.*/releases/download/v\([^/]*\)/\([a-z-]*\)-v.*-aarch64-apple-darwin.tar.gz"|\2-\1|p' Formula/*.rb | tr '\n' ' ')
           echo "list=$versions" >> "$GITHUB_OUTPUT"
       - name: Install, test and audit the formulae at the release point
-        uses: christianpflugradt/repository-catalog/actions/release/governance@81021700352cb6f2b1a9cf8216a5da1c1ce22a82 # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/governance@dac8466cedf6df5bbcbf0bd8c0294d0551ab150b # updates/actions/release
         with:
           context: ${{ matrix.runner }} ${{ steps.versions.outputs.list }}
           gateway-url: ${{ secrets.GATEWAY_URL }}
