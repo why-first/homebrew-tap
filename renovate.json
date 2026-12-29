@@ -18,7 +18,38 @@
   "platformAutomerge": false,
   "minimumReleaseAge": "7 days",
   "minimumReleaseAgeBehaviour": "timestamp-optional",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Track Homebrew/actions, whose four-part tags the github-actions manager cuts to three and never finds.",
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
+      "matchStrings": [
+        "uses:\\s*Homebrew/actions/[a-z0-9-]+@(?<currentDigest>[0-9a-f]{40})\\s*#\\s*(?<currentValue>\\d{4}(?:\\.\\d+){2,3})"
+      ],
+      "depNameTemplate": "Homebrew/actions",
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "loose"
+    }
+  ],
   "packageRules": [
+    {
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchPackageNames": [
+        "Homebrew/actions"
+      ],
+      "enabled": false
+    },
+    {
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchPackageNames": [
+        "Homebrew/actions"
+      ],
+      "minimumReleaseAge": "14 days"
+    },
     {
       "matchUpdateTypes": [
         "major"
