@@ -83,7 +83,7 @@ jobs:
         with:
           install_args: python github:please-behave/cli
           experimental: true
-          version: 2026.12.14
+          version: 2026.12.15
       - name: Name the server versions
         id: versions
         run: |
