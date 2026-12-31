@@ -90,7 +90,7 @@ jobs:
           versions=$(sed -n 's|.*/releases/download/v\([^/]*\)/\([a-z-]*\)-v.*-aarch64-apple-darwin.tar.gz"|\2-\1|p' Formula/*.rb | tr '\n' ' ')
           echo "list=$versions" >> "$GITHUB_OUTPUT"
       - name: Install, test and audit the formulae at the release point
-        uses: christianpflugradt/repository-catalog/actions/release/governance@dac8466cedf6df5bbcbf0bd8c0294d0551ab150b # updates/actions/release
+        uses: christianpflugradt/repository-catalog/actions/release/governance@3e57f05d33fd630e3814f156b1ba0e010f69e771 # updates/actions/release
         with:
           context: ${{ matrix.runner }} ${{ steps.versions.outputs.list }}
           gateway-url: ${{ secrets.GATEWAY_URL }}
